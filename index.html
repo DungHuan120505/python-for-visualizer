@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python For Loop Visualizer</title>
+    <style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f7fb;
+    color: #1f2937;
+}
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto 60px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    margin-bottom: 8px;
+    font-size: 34px;
+}
+
+header p {
+    color: #667085;
+    font-size: 18px;
+}
+
+main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.card,
+.prediction-section,
+.range-section,
+.practice-section,
+.debug-section,
+.coding-section {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.prediction-section,
+.range-section,
+.practice-section,
+.debug-section,
+.coding-section {
+    margin-top: 20px;
+}
+
+.card h2,
+.prediction-section h2,
+.range-section h2,
+.practice-section h2,
+.debug-section h2,
+.coding-section h2 {
+    margin-top: 0;
+}
+
+textarea {
+    width: 100%;
+    height: 220px;
+    padding: 18px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    font-family: Consolas, monospace;
+    font-size: 18px;
+    background: #101828;
+    color: #fff;
+    resize: vertical;
+}
+
+.status {
+    font-size: 20px;
+    line-height: 2;
+}
+
+.status strong { font-size: 24px; }
+
+.prediction-section,
+.range-section { text-align: center; }
+
+.prediction-section p,
+.section-header p {
+    color: #667085;
+}
+
+.prediction-row,
+.answer-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+#predictionInput,
+#exerciseAnswer {
+    width: min(620px, 100%);
+    padding: 13px 15px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.feedback {
+    min-height: 28px;
+    margin-top: 14px;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.correct { color: #15803d; }
+.wrong { color: #b42318; }
+
+.range-info {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    font-size: 17px;
+}
+
+.range-info span {
+    background: #f2f4f7;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.range-warning {
+    min-height: 24px;
+    margin-top: 10px;
+    font-size: 15px;
+    color: #b54708;
+}
+
+#rangeVisualizer {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.range-value {
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.range-value.active {
+    background: #2563eb;
+    color: white;
+    transform: scale(1.2);
+    box-shadow: 0 4px 12px rgba(37,99,235,.35);
+}
+
+#stopValue {
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+#stopValue.active-stop {
+    background: #16a34a;
+    color: white;
+}
+
+.controls {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 14px 22px;
+    font-size: 17px;
+    cursor: pointer;
+    background: #2563eb;
+    color: white;
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    opacity: .9;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.score-box {
+    background: #eef4ff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 18px;
+}
+
+.level-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0 18px;
+}
+
+.level-btn {
+    background: #e4e7ec;
+    color: #344054;
+}
+
+.level-btn.active {
+    background: #2563eb;
+    color: white;
+}
+
+.exercise-card,
+.debug-card,
+.coding-card {
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.exercise-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+#exerciseLevelBadge,
+.debug-badge,
+.coding-badge {
+    background: #eef4ff;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+}
+
+.debug-badge {
+    background: #fff1f3;
+    color: #c01048;
+}
+
+.coding-badge {
+    background: #ecfdf3;
+    color: #027a48;
+}
+
+#exerciseCounter,
+#debugCounter,
+#codingCounter {
+    color: #667085;
+}
+
+#exerciseCode,
+#debugCode,
+.fixed-code {
+    background: #101828;
+    color: white;
+    padding: 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: Consolas, monospace;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.question {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.exercise-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.secondary-btn { background: #475467; }
+
+.debug-options {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.debug-option {
+    width: 100%;
+    text-align: left;
+    background: #f2f4f7;
+    color: #1f2937;
+    border: 1px solid #d0d5dd;
+}
+
+.debug-option:hover { background: #eaf0ff; }
+
+.debug-option.selected-correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+}
+
+.debug-option.selected-wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+}
+
+.debug-explanation,
+.coding-hint {
+    margin-top: 10px;
+    color: #475467;
+    line-height: 1.6;
+}
+
+.fixed-code {
+    margin-top: 15px;
+    border: 2px solid #16a34a;
+}
+
+.coding-prompt {
+    background: #f8fafc;
+    border-left: 4px solid #2563eb;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.coding-input {
+    height: 160px;
+}
+
+.coding-result {
+    margin-top: 15px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #d0d5dd;
+}
+
+.coding-result h3 {
+    margin-top: 0;
+}
+
+.hidden { display: none; }
+
+@media (max-width: 700px) {
+    main { grid-template-columns: 1fr; }
+    .section-header { flex-direction: column; }
+}
+
+
+.test-section {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    margin-top: 20px;
+}
+
+.test-actions-top {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 15px 0 18px;
+}
+
+.test-card {
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.test-badge {
+    background: #fff7ed;
+    color: #c2410c;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: bold;
+}
+
+.test-level-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #f2f4f7;
+    color: #475467;
+    font-weight: bold;
+}
+
+#testCode {
+    background: #101828;
+    color: white;
+    padding: 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: Consolas, monospace;
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+#testAnswer {
+    width: min(620px, 100%);
+    padding: 13px 15px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    font-size: 17px;
+}
+
+.test-result {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #d0d5dd;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+
+.accumulator-section {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    margin-top: 20px;
+}
+
+.accumulator-card {
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.accumulator-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.accumulator-grid h3 {
+    margin-top: 0;
+}
+
+#accumulatorCode {
+    height: 190px;
+}
+
+.accumulator-status {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.accumulator-table-wrap {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+.accumulator-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+}
+
+.accumulator-table th,
+.accumulator-table td {
+    border: 1px solid #e4e7ec;
+    padding: 10px 12px;
+    text-align: center;
+}
+
+.accumulator-table th {
+    background: #f2f4f7;
+}
+
+.accumulator-table tr.active-row {
+    background: #eef4ff;
+    font-weight: bold;
+}
+
+.accumulator-final {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #ecfdf3;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+@media (max-width: 700px) {
+    .accumulator-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+.condition-true {
+    color: #15803d;
+}
+
+.condition-false {
+    color: #b42318;
+}
+
+.condition-chip {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-weight: bold;
+}
+
+.condition-chip.true {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.condition-chip.false {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* =========================
+   COMPACT LAYOUT v19
+   Mục tiêu: nhìn được nhiều nội dung hơn, giảm cuộn trang
+   ========================= */
+
+body {
+    font-size: 15px;
+}
+
+.container {
+    width: 94%;
+    max-width: 1280px;
+    margin: 14px auto 36px;
+}
+
+header {
+    margin-bottom: 14px;
+}
+
+header h1 {
+    font-size: 28px;
+    margin: 0 0 4px;
+}
+
+header p {
+    font-size: 15px;
+    margin: 0;
+}
+
+main {
+    gap: 14px;
+}
+
+.card,
+.prediction-section,
+.range-section,
+.practice-section,
+.debug-section,
+.coding-section,
+.accumulator-section,
+.test-section {
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.prediction-section,
+.range-section,
+.practice-section,
+.debug-section,
+.coding-section,
+.accumulator-section,
+.test-section {
+    margin-top: 14px;
+}
+
+.card h2,
+.prediction-section h2,
+.range-section h2,
+.practice-section h2,
+.debug-section h2,
+.coding-section h2,
+.accumulator-section h2,
+.test-section h2 {
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+textarea {
+    height: 150px;
+    padding: 12px;
+    font-size: 16px;
+}
+
+.status {
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+.status p {
+    margin: 8px 0;
+}
+
+.status strong {
+    font-size: 19px;
+}
+
+.prediction-row,
+.answer-row {
+    margin-top: 8px;
+}
+
+#predictionInput,
+#exerciseAnswer,
+#testAnswer {
+    padding: 10px 12px;
+    font-size: 15px;
+}
+
+.feedback {
+    min-height: 20px;
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+.range-info {
+    margin-top: 8px;
+    gap: 12px;
+    font-size: 15px;
+}
+
+.range-info span {
+    padding: 6px 10px;
+}
+
+.range-warning {
+    min-height: 18px;
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+#rangeVisualizer {
+    margin-top: 10px;
+    gap: 9px;
+    font-size: 22px;
+}
+
+.range-value {
+    width: 38px;
+    height: 38px;
+}
+
+.controls {
+    margin-top: 12px;
+    gap: 10px;
+}
+
+button {
+    padding: 10px 16px;
+    font-size: 15px;
+}
+
+.section-header {
+    gap: 12px;
+}
+
+.section-header h2 {
+    margin-bottom: 4px;
+}
+
+.section-header p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.score-box {
+    padding: 8px 12px;
+    font-size: 15px;
+}
+
+.level-buttons {
+    margin: 10px 0 12px;
+}
+
+.exercise-card,
+.debug-card,
+.coding-card,
+.accumulator-card,
+.test-card {
+    padding: 14px;
+}
+
+.exercise-meta {
+    margin-bottom: 8px;
+}
+
+#exerciseCode,
+#debugCode,
+#testCode,
+.fixed-code {
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    margin: 8px 0;
+}
+
+.question {
+    font-size: 16px;
+    margin: 8px 0;
+}
+
+.exercise-actions,
+.test-actions-top {
+    margin-top: 10px;
+}
+
+.coding-prompt {
+    padding: 10px 12px;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.coding-input {
+    height: 120px;
+}
+
+.accumulator-grid {
+    gap: 14px;
+}
+
+#accumulatorCode {
+    height: 145px;
+}
+
+.accumulator-status {
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.accumulator-status p {
+    margin: 6px 0;
+}
+
+.accumulator-table-wrap {
+    margin-top: 12px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.accumulator-table {
+    font-size: 14px;
+}
+
+.accumulator-table th,
+.accumulator-table td {
+    padding: 7px 8px;
+}
+
+.accumulator-final {
+    margin-top: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
+}
+
+/* Thu gọn các phần dài thành dạng cuộn nội bộ */
+.practice-section,
+.debug-section,
+.coding-section,
+.test-section {
+    scroll-margin-top: 10px;
+}
+
+@media (min-width: 1000px) {
+    /* Hai khu học tập xếp cạnh nhau để giảm chiều dài trang */
+    .practice-section,
+    .debug-section,
+    .coding-section,
+    .test-section {
+        width: 100%;
+    }
+
+    /* Mã Python + trạng thái vòng lặp ưu tiên chiều cao thấp */
+    main {
+        grid-template-columns: 1.05fr 0.95fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .container {
+        width: 96%;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    textarea {
+        height: 135px;
+    }
+}
+
+
+.author-line {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #475467;
+    font-weight: 600;
+}
+
+.app-footer {
+    margin-top: 18px;
+    padding: 10px 0 2px;
+    text-align: center;
+    font-size: 13px;
+    color: #667085;
+}
+
+
+/* =========================
+   TAB LAYOUT v21
+   Chỉ hiện một nhóm chức năng tại một thời điểm
+   ========================= */
+
+header {
+    margin-bottom: 8px !important;
+}
+
+header h1 {
+    font-size: 26px !important;
+    margin-bottom: 2px !important;
+}
+
+header p {
+    font-size: 14px !important;
+    margin: 0 !important;
+}
+
+.author-line {
+    font-size: 12px !important;
+    margin-top: 2px !important;
+}
+
+.app-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    overflow-x: auto;
+    padding: 8px;
+    margin: 0 0 10px;
+    background: rgba(244, 247, 251, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e4e7ec;
+}
+
+.app-tab {
+    white-space: nowrap;
+    background: #e4e7ec;
+    color: #344054;
+    padding: 9px 13px;
+    font-size: 14px;
+    border-radius: 9px;
+}
+
+.app-tab.active {
+    background: #2563eb;
+    color: white;
+}
+
+.tab-hidden {
+    display: none !important;
+}
+
+/* Mô phỏng: gom gọn để vừa một màn hình hơn */
+body {
+    overflow-y: scroll;
+}
+
+main {
+    gap: 10px !important;
+}
+
+.card,
+.prediction-section,
+.range-section {
+    padding: 12px !important;
+}
+
+.card h2,
+.prediction-section h2,
+.range-section h2 {
+    font-size: 18px !important;
+    margin-bottom: 6px !important;
+}
+
+textarea#codeInput {
+    height: 125px !important;
+    font-size: 15px !important;
+    padding: 10px !important;
+}
+
+.status {
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+}
+
+.status p {
+    margin: 5px 0 !important;
+}
+
+.status strong {
+    font-size: 17px !important;
+}
+
+.prediction-section,
+.range-section {
+    margin-top: 10px !important;
+}
+
+.prediction-section p {
+    margin: 3px 0 6px !important;
+    font-size: 13px !important;
+}
+
+.prediction-row {
+    margin-top: 6px !important;
+}
+
+#predictionInput {
+    padding: 8px 10px !important;
+    font-size: 14px !important;
+}
+
+.feedback {
+    min-height: 18px !important;
+    margin-top: 5px !important;
+    font-size: 13px !important;
+}
+
+.range-info {
+    margin-top: 4px !important;
+    gap: 8px !important;
+    font-size: 13px !important;
+}
+
+.range-info span {
+    padding: 4px 8px !important;
+}
+
+.range-warning {
+    margin-top: 4px !important;
+    min-height: 15px !important;
+    font-size: 12px !important;
+}
+
+#rangeVisualizer {
+    margin-top: 5px !important;
+    gap: 6px !important;
+    font-size: 18px !important;
+}
+
+.range-value {
+    width: 31px !important;
+    height: 31px !important;
+}
+
+.controls {
+    margin-top: 8px !important;
+}
+
+.controls button {
+    padding: 8px 13px !important;
+    font-size: 14px !important;
+}
+
+.app-footer {
+    margin-top: 10px !important;
+}
+
+/* Các tab chức năng còn lại tận dụng chiều rộng */
+.practice-section,
+.debug-section,
+.coding-section,
+.test-section,
+.accumulator-section {
+    margin-top: 0 !important;
+    min-height: 520px;
+}
+
+@media (max-width: 800px) {
+    .app-tabs {
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .app-tab {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>🐍 Python For Loop Visualizer</h1>
+        <p>Trực quan hóa và luyện tập vòng lặp <strong>for</strong></p>
+        <div class="author-line">Lý Thị Thu Dung – Trường THPT Đội Cấn</div>
+    </header>
+
+    <nav class="app-tabs" aria-label="Chọn chức năng">
+        <button class="app-tab active" data-tab="simulator">▶ Mô phỏng</button>
+        <button class="app-tab" data-tab="practice">🎯 Luyện tập</button>
+        <button class="app-tab" data-tab="debug">🛠 Debug</button>
+        <button class="app-tab" data-tab="coding">⌨ Viết code</button>
+        <button class="app-tab" data-tab="test">📝 Kiểm tra</button>
+        <button class="app-tab" data-tab="accumulator">🔎 Theo dõi biến</button>
+    </nav>
+
+
+    <main>
+        <section class="card">
+            <h2>💻 Mã Python</h2>
+            <textarea id="codeInput">for i in range(2, 10, 2):
+    print(i)</textarea>
+        </section>
+
+        <section class="card">
+            <h2>🔍 Trạng thái vòng lặp</h2>
+            <div class="status">
+                <p>Vòng lặp: <strong id="loopNumber">-</strong></p>
+                <p>Giá trị <span id="loopVariableName">i</span>: <strong id="variableValue">-</strong></p>
+                <p id="secondaryVariableRow" class="hidden">Giá trị <span id="secondaryVariableName">p</span>: <strong id="secondaryVariableValue">-</strong></p>
+                <p id="conditionRow" class="hidden">Điều kiện: <strong id="conditionValue">-</strong></p>
+                <p>Output: <strong id="outputValue">-</strong></p>
+            </div>
+        </section>
+    </main>
+
+    <section class="prediction-section">
+        <h2>🧠 Dự đoán trước khi chạy</h2>
+        <p>Hãy nhập kết quả mà em dự đoán chương trình sẽ in ra.</p>
+
+        <div class="prediction-row">
+            <input id="predictionInput" type="text" placeholder="Nhập kết quả; nhiều giá trị thì cách nhau bằng dấu cách">
+            <button id="checkPredictionButton">Kiểm tra dự đoán</button>
+        </div>
+
+        <div id="predictionFeedback" class="feedback"></div>
+    </section>
+
+    <section class="range-section">
+        <h2>🔢 Trực quan hóa range()</h2>
+
+        <div class="range-info">
+            <span>Start = <strong id="startValue">-</strong></span>
+            <span>Stop = <strong id="stopParam">-</strong></span>
+            <span>Step = <strong id="stepValue">-</strong></span>
+        </div>
+
+        <div id="rangeWarning" class="range-warning"></div>
+        <div id="rangeVisualizer"></div>
+    </section>
+
+    <section class="controls">
+        <button id="runButton">▶ Chạy</button>
+        <button id="stepButton">⏭ Bước tiếp</button>
+        <button id="resetButton">↻ Làm lại</button>
+    </section>
+
+    <section class="practice-section">
+        <div class="section-header">
+            <div>
+                <h2>🎯 Luyện tập tương tác</h2>
+                <p>Dự đoán output ở 3 mức độ.</p>
+            </div>
+            <div class="score-box">
+                Điểm luyện tập: <strong id="scoreValue">0</strong>/<strong id="totalValue">0</strong>
+            </div>
+        </div>
+
+        <div class="level-buttons">
+            <button class="level-btn active" data-level="basic">Cơ bản</button>
+            <button class="level-btn" data-level="medium">Trung bình</button>
+            <button class="level-btn" data-level="advanced">Nâng cao</button>
+        </div>
+
+        <div class="exercise-card">
+            <div class="exercise-meta">
+                <span id="exerciseLevelBadge">Cơ bản</span>
+                <span id="exerciseCounter">Câu 1/3</span>
+            </div>
+
+            <pre id="exerciseCode"></pre>
+
+            <p class="question">Chương trình trên in ra gì?</p>
+
+            <div class="answer-row">
+                <input id="exerciseAnswer" type="text" placeholder="Nhập kết quả; nhiều giá trị thì cách nhau bằng dấu cách">
+                <button id="checkExerciseButton">Chấm câu này</button>
+            </div>
+
+            <div id="exerciseFeedback" class="feedback"></div>
+
+            <div class="exercise-actions">
+                <button id="loadToVisualizerButton" class="secondary-btn">Đưa vào mô phỏng</button>
+                <button id="nextExerciseButton" class="secondary-btn">Câu tiếp theo →</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="debug-section">
+        <div class="section-header">
+            <div>
+                <h2>🛠️ Debug Lab – Tìm và sửa lỗi</h2>
+                <p>Quan sát đoạn mã sai, xác định lỗi rồi xem cách sửa.</p>
+            </div>
+            <div class="score-box">
+                Điểm Debug: <strong id="debugScore">0</strong>/<strong id="debugTotal">0</strong>
+            </div>
+        </div>
+
+        <div class="debug-card">
+            <div class="exercise-meta">
+                <span class="debug-badge">Debug</span>
+                <span id="debugCounter">Câu 1/5</span>
+            </div>
+
+            <pre id="debugCode"></pre>
+
+            <p class="question">Đoạn mã trên sai ở đâu?</p>
+
+            <div id="debugOptions" class="debug-options"></div>
+
+            <div id="debugFeedback" class="feedback"></div>
+            <div class="debug-explanation" id="debugExplanation"></div>
+
+            <div class="exercise-actions">
+                <button id="showFixButton" class="secondary-btn">Xem mã đúng</button>
+                <button id="nextDebugButton" class="secondary-btn">Câu Debug tiếp →</button>
+            </div>
+
+            <pre id="fixedCode" class="fixed-code hidden"></pre>
+        </div>
+    </section>
+
+    <section class="coding-section">
+        <div class="section-header">
+            <div>
+                <h2>⌨️ Thử thách viết code</h2>
+                <p>Tự viết câu lệnh <strong>for</strong> theo yêu cầu rồi để hệ thống kiểm tra.</p>
+            </div>
+            <div class="score-box">
+                Điểm viết code: <strong id="codingScore">0</strong>/<strong id="codingTotal">0</strong>
+            </div>
+        </div>
+
+        <div class="coding-card">
+            <div class="exercise-meta">
+                <span class="coding-badge">Code Challenge</span>
+                <span id="codingCounter">Câu 1/6</span>
+            </div>
+
+            <div id="codingPrompt" class="coding-prompt"></div>
+
+            <textarea id="codingInput" class="coding-input" placeholder="Viết code Python tại đây..."></textarea>
+
+            <div class="exercise-actions">
+                <button id="checkCodingButton">Kiểm tra code</button>
+                <button id="codingHintButton" class="secondary-btn">Gợi ý</button>
+                <button id="loadCodingButton" class="secondary-btn">Đưa vào mô phỏng</button>
+                <button id="nextCodingButton" class="secondary-btn">Câu tiếp theo →</button>
+            </div>
+
+            <div id="codingFeedback" class="feedback"></div>
+            <div id="codingHint" class="coding-hint"></div>
+
+            <div class="coding-result hidden" id="codingResultBox">
+                <h3>Kết quả phân tích</h3>
+                <p>Output hệ thống suy ra: <strong id="codingOutput"></strong></p>
+                <p id="codingAnalysis"></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="test-section">
+        <div class="section-header">
+            <div>
+                <h2>📝 Bài kiểm tra 10 câu ngẫu nhiên</h2>
+                <p>Hệ thống chọn ngẫu nhiên 10 câu từ 30 câu luyện tập, không lặp lại.</p>
+            </div>
+            <div class="score-box">
+                Điểm kiểm tra: <strong id="testScore">0</strong>/<strong id="testTotal">0</strong>
+            </div>
+        </div>
+
+        <div class="test-actions-top">
+            <button id="startTestButton">🎲 Bắt đầu bài kiểm tra</button>
+            <button id="restartTestButton" class="secondary-btn">↻ Làm đề khác</button>
+        </div>
+
+        <div id="testCard" class="test-card hidden">
+            <div class="exercise-meta">
+                <span class="test-badge">Random Test</span>
+                <span id="testCounter">Câu 1/10</span>
+            </div>
+
+            <div id="testLevelLabel" class="test-level-label"></div>
+
+            <pre id="testCode"></pre>
+
+            <p class="question">Chương trình trên in ra gì?</p>
+
+            <div class="answer-row">
+                <input id="testAnswer" type="text" placeholder="Nhập kết quả; nhiều giá trị thì cách nhau bằng dấu cách">
+                <button id="checkTestButton">Chấm câu</button>
+            </div>
+
+            <div id="testFeedback" class="feedback"></div>
+
+            <div class="exercise-actions">
+                <button id="testToVisualizerButton" class="secondary-btn">Đưa vào mô phỏng</button>
+                <button id="nextTestButton" class="secondary-btn">Câu tiếp theo →</button>
+            </div>
+        </div>
+
+        <div id="testResult" class="test-result hidden"></div>
+    </section>
+
+    <section class="accumulator-section">
+        <div class="section-header">
+            <div>
+                <h2>🔎 Theo dõi biến qua từng vòng lặp</h2>
+                <p>Quan sát cách giá trị của các biến như s, p, dem... thay đổi sau từng vòng lặp.</p>
+            </div>
+        </div>
+
+        <div class="accumulator-card">
+            <div class="accumulator-grid">
+                <div>
+                    <h3>💻 Mã Python</h3>
+                    <textarea id="accumulatorCode">s = 0
+for i in range(2, 21, 2):
+    s = s + i
+print(s)</textarea>
+                </div>
+
+                <div>
+                    <h3>📌 Trạng thái hiện tại</h3>
+                    <div class="accumulator-status">
+                        <p>Vòng lặp: <strong id="accLoop">-</strong></p>
+                        <p><span id="accLoopVariableName">i</span> = <strong id="accI">-</strong></p>
+                        <p><span id="accVarBeforeLabel">Giá trị trước</span> = <strong id="accBefore">-</strong></p>
+                        <p>Phép tính: <strong id="accFormula">-</strong></p>
+                        <p><span id="accVarAfterLabel">Giá trị sau</span> = <strong id="accAfter">-</strong></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exercise-actions">
+                <button id="accRunButton">▶ Chạy</button>
+                <button id="accStepButton">⏭ Bước tiếp</button>
+                <button id="accResetButton" class="secondary-btn">↻ Làm lại</button>
+            </div>
+
+            <div id="accumulatorFeedback" class="feedback"></div>
+
+            <div class="accumulator-table-wrap">
+                <table class="accumulator-table">
+                    <thead>
+                        <tr>
+                            <th>Vòng</th>
+                            <th>i</th>
+                            <th>Điều kiện</th>
+                            <th>Giá trị trước</th>
+                            <th>Phép tính</th>
+                            <th>Giá trị sau</th>
+                        </tr>
+                    </thead>
+                    <tbody id="accumulatorTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="accumulator-final">
+                Kết quả cuối cùng: <strong id="accFinalOutput">-</strong>
+            </div>
+        </div>
+    </section>
+
+    <footer class="app-footer">
+        Sản phẩm hỗ trợ dạy học Tin học THPT
+    </footer>
+
+</div>
+
+<script>
+let values = [];
+let currentStep = 0;
+let outputs = [];
+let autoRun = null;
+
+const codeInput = document.getElementById("codeInput");
+const loopNumber = document.getElementById("loopNumber");
+const variableValue = document.getElementById("variableValue");
+const loopVariableName = document.getElementById("loopVariableName");
+const outputValue = document.getElementById("outputValue");
+const secondaryVariableRow = document.getElementById("secondaryVariableRow");
+const secondaryVariableName = document.getElementById("secondaryVariableName");
+const secondaryVariableValue = document.getElementById("secondaryVariableValue");
+const conditionRow = document.getElementById("conditionRow");
+const conditionValue = document.getElementById("conditionValue");
+
+const runButton = document.getElementById("runButton");
+const stepButton = document.getElementById("stepButton");
+const resetButton = document.getElementById("resetButton");
+
+const rangeVisualizer = document.getElementById("rangeVisualizer");
+const startValue = document.getElementById("startValue");
+const stopParam = document.getElementById("stopParam");
+const stepValue = document.getElementById("stepValue");
+const rangeWarning = document.getElementById("rangeWarning");
+
+const predictionInput = document.getElementById("predictionInput");
+const checkPredictionButton = document.getElementById("checkPredictionButton");
+const predictionFeedback = document.getElementById("predictionFeedback");
+
+function normalizeAnswer(text) {
+    return text.trim().replace(/[,;\n]+/g, " ").replace(/\s+/g, " ");
+}
+
+function getLoopVariableName(code) {
+    const match = code.match(/for\s+([A-Za-z_]\w*)\s+in\s+range\(/);
+    return match ? match[1] : "i";
+}
+
+function parseRangeFromCode(code, showAlert = true) {
+    const match = code.match(/range\(([^)]*)\)/);
+
+    if (!match) {
+        if (showAlert) alert("Không tìm thấy range() trong đoạn code!");
+        return null;
+    }
+
+    const parts = match[1].split(",").map(item => Number(item.trim()));
+
+    if (parts.some(Number.isNaN)) {
+        if (showAlert) alert("Các tham số trong range() phải là số ở phiên bản hiện tại.");
+        return null;
+    }
+
+    let start, stop, step;
+
+    if (parts.length === 1) {
+        start = 0; stop = parts[0]; step = 1;
+    } else if (parts.length === 2) {
+        start = parts[0]; stop = parts[1]; step = 1;
+    } else if (parts.length === 3) {
+        start = parts[0]; stop = parts[1]; step = parts[2];
+    } else {
+        if (showAlert) alert("Cú pháp range() chưa đúng!");
+        return null;
+    }
+
+    if (step === 0) {
+        if (showAlert) alert("Step không được bằng 0!");
+        return null;
+    }
+
+    const parsedValues = [];
+
+    if (step > 0) {
+        for (let i = start; i < stop; i += step) parsedValues.push(i);
+    } else {
+        for (let i = start; i > stop; i += step) parsedValues.push(i);
+    }
+
+    return { start, stop, step, values: parsedValues };
+}
+
+function readRangeFromCode(showAlert = true) {
+    const parsed = parseRangeFromCode(codeInput.value, showAlert);
+    if (!parsed) return false;
+
+    values = parsed.values;
+    startValue.textContent = parsed.start;
+    stopParam.textContent = parsed.stop;
+    stepValue.textContent = parsed.step;
+    rangeWarning.textContent = `⚠ Stop = ${parsed.stop} là điểm dừng và không được lấy vào dãy giá trị.`;
+
+    return true;
+}
+
+function showRange() {
+    rangeVisualizer.innerHTML = "";
+
+    values.forEach(value => {
+        const number = document.createElement("span");
+        number.textContent = value;
+        number.classList.add("range-value");
+        rangeVisualizer.appendChild(number);
+
+        const arrow = document.createElement("span");
+        arrow.textContent = "→";
+        rangeVisualizer.appendChild(arrow);
+    });
+
+    const stop = document.createElement("span");
+    stop.textContent = "STOP";
+    stop.id = "stopValue";
+    rangeVisualizer.appendChild(stop);
+}
+
+let executionMode = "direct";
+let accumulatorState = null;
+
+function detectExecutionMode(code) {
+    const acc = parseAccumulatorCode(code);
+
+    if (acc && acc.ok) {
+        return {
+            mode: "accumulator",
+            data: acc
+        };
+    }
+
+    return {
+        mode: "direct",
+        data: null
+    };
+}
+
+function prepareRunIfNeeded() {
+    if (currentStep !== 0) return true;
+
+    outputs = [];
+
+    const success = readRangeFromCode();
+    if (!success) return false;
+
+    loopVariableName.textContent = getLoopVariableName(codeInput.value);
+
+    showRange();
+
+    const detected = detectExecutionMode(codeInput.value);
+    executionMode = detected.mode;
+    accumulatorState = detected.data;
+
+    if (values.length === 0) {
+        loopNumber.textContent = "Kết thúc";
+        variableValue.textContent = "-";
+
+        if (executionMode === "accumulator" && accumulatorState) {
+            outputValue.textContent = accumulatorState.initialValue;
+            secondaryVariableRow.classList.remove("hidden");
+            secondaryVariableName.textContent = accumulatorState.accVar;
+            secondaryVariableValue.textContent = accumulatorState.initialValue;
+        } else {
+            outputValue.textContent = "-";
+        }
+
+        const stop = document.getElementById("stopValue");
+        if (stop) stop.classList.add("active-stop");
+
+        return false;
+    }
+
+    // Với bài tích lũy, chưa hiện output cho đến khi kết thúc vòng lặp.
+    if (executionMode === "accumulator" && accumulatorState) {
+        outputValue.textContent = "-";
+        secondaryVariableRow.classList.remove("hidden");
+        secondaryVariableName.textContent = accumulatorState.accVar;
+        secondaryVariableValue.textContent = accumulatorState.initialValue;
+
+        if (accumulatorState.condition && accumulatorState.condition.exists) {
+            conditionRow.classList.remove("hidden");
+            conditionValue.textContent = "Chưa kiểm tra";
+            conditionValue.classList.remove("condition-true", "condition-false");
+        } else {
+            conditionRow.classList.add("hidden");
+            conditionValue.textContent = "-";
+        }
+    } else {
+        secondaryVariableRow.classList.add("hidden");
+        secondaryVariableValue.textContent = "-";
+        conditionRow.classList.add("hidden");
+        conditionValue.textContent = "-";
+        conditionValue.classList.remove("condition-true", "condition-false");
+    }
+
+    return true;
+}
+
+function runOneStep() {
+    if (!prepareRunIfNeeded()) return false;
+
+    const rangeValues = document.querySelectorAll(".range-value");
+
+    if (currentStep < values.length) {
+        const currentValue = values[currentStep];
+
+        rangeValues.forEach(item => item.classList.remove("active"));
+        rangeValues[currentStep].classList.add("active");
+
+        loopNumber.textContent = currentStep + 1;
+        variableValue.textContent = currentValue;
+
+        if (executionMode === "direct") {
+            outputs.push(currentValue);
+            outputValue.textContent = outputs.join(" ");
+        } else if (executionMode === "accumulator" && accumulatorState) {
+            // Hiển thị giá trị biến tích lũy tương ứng với i hiện tại.
+            const accStep = accumulatorState.steps[currentStep];
+            secondaryVariableRow.classList.remove("hidden");
+            secondaryVariableName.textContent = accumulatorState.accVar;
+            secondaryVariableValue.textContent = accStep.after;
+
+            if (accStep.conditionExists) {
+                conditionRow.classList.remove("hidden");
+                conditionValue.textContent =
+                    `${accStep.conditionText} → ${accStep.conditionPassed ? "ĐÚNG" : "SAI"}`;
+
+                conditionValue.classList.remove("condition-true", "condition-false");
+                conditionValue.classList.add(
+                    accStep.conditionPassed ? "condition-true" : "condition-false"
+                );
+            } else {
+                conditionRow.classList.add("hidden");
+                conditionValue.textContent = "-";
+                conditionValue.classList.remove("condition-true", "condition-false");
+            }
+
+            // print(accVar) nằm ngoài vòng lặp nên chưa xuất ra màn hình cho tới khi kết thúc.
+            outputValue.textContent = "-";
+        }
+
+        currentStep++;
+
+        // Nếu vừa hoàn tất vòng cuối của bài tích lũy thì hiển thị kết quả cuối cùng.
+        if (
+            executionMode === "accumulator" &&
+            accumulatorState &&
+            currentStep === values.length
+        ) {
+            secondaryVariableRow.classList.remove("hidden");
+            secondaryVariableName.textContent = accumulatorState.accVar;
+            secondaryVariableValue.textContent = accumulatorState.finalValue;
+            outputValue.textContent = accumulatorState.finalValue;
+        }
+
+        return true;
+    }
+
+    rangeValues.forEach(item => item.classList.remove("active"));
+
+    const stop = document.getElementById("stopValue");
+    if (stop) stop.classList.add("active-stop");
+
+    loopNumber.textContent = "Kết thúc";
+    variableValue.textContent = "-";
+
+    if (executionMode === "accumulator" && accumulatorState) {
+        secondaryVariableRow.classList.remove("hidden");
+        secondaryVariableName.textContent = accumulatorState.accVar;
+        secondaryVariableValue.textContent = accumulatorState.finalValue;
+        outputValue.textContent = accumulatorState.finalValue;
+    }
+
+    return false;
+}
+
+checkPredictionButton.addEventListener("click", function () {
+    const parsed = parseRangeFromCode(codeInput.value);
+    if (!parsed) return;
+
+    const detected = detectExecutionMode(codeInput.value);
+
+    let expectedText;
+
+    if (detected.mode === "accumulator" && detected.data) {
+        expectedText = String(detected.data.finalValue);
+    } else {
+        expectedText = parsed.values.join(" ");
+    }
+
+    const userAnswer = normalizeAnswer(predictionInput.value);
+    const correctAnswer = normalizeAnswer(expectedText);
+
+    predictionFeedback.className = "feedback";
+
+    if (userAnswer === "") {
+        predictionFeedback.textContent = "Hãy nhập dự đoán trước khi kiểm tra.";
+        predictionFeedback.classList.add("wrong");
+    } else if (userAnswer === correctAnswer) {
+        predictionFeedback.textContent = "✅ Chính xác! Bây giờ hãy chạy chương trình để kiểm chứng.";
+        predictionFeedback.classList.add("correct");
+    } else {
+        predictionFeedback.textContent = "❌ Chưa chính xác. Hãy xem vị trí lệnh print() và theo dõi sự thay đổi của biến.";
+        predictionFeedback.classList.add("wrong");
+    }
+});
+
+stepButton.addEventListener("click", function () {
+    if (autoRun !== null) return;
+    runOneStep();
+});
+
+runButton.addEventListener("click", function () {
+    if (autoRun !== null) return;
+    if (!prepareRunIfNeeded()) return;
+
+    runButton.disabled = true;
+    stepButton.disabled = true;
+
+    const firstStep = runOneStep();
+
+    if (!firstStep) {
+        runButton.disabled = false;
+        stepButton.disabled = false;
+        return;
+    }
+
+    autoRun = setInterval(function () {
+        const stillRunning = runOneStep();
+
+        if (!stillRunning) {
+            clearInterval(autoRun);
+            autoRun = null;
+            runButton.disabled = false;
+            stepButton.disabled = false;
+        }
+    }, 1000);
+});
+
+function resetVisualizer() {
+    if (autoRun !== null) {
+        clearInterval(autoRun);
+        autoRun = null;
+    }
+
+    currentStep = 0;
+    values = [];
+    outputs = [];
+
+    loopNumber.textContent = "-";
+    variableValue.textContent = "-";
+    loopVariableName.textContent = getLoopVariableName(codeInput.value);
+    outputValue.textContent = "-";
+    secondaryVariableRow.classList.add("hidden");
+    secondaryVariableName.textContent = "p";
+    secondaryVariableValue.textContent = "-";
+    conditionRow.classList.add("hidden");
+    conditionValue.textContent = "-";
+    conditionValue.classList.remove("condition-true", "condition-false");
+
+    startValue.textContent = "-";
+    stopParam.textContent = "-";
+    stepValue.textContent = "-";
+    rangeWarning.textContent = "";
+    rangeVisualizer.innerHTML = "";
+
+    predictionInput.value = "";
+    predictionFeedback.textContent = "";
+    predictionFeedback.className = "feedback";
+
+    runButton.disabled = false;
+    stepButton.disabled = false;
+}
+
+resetButton.addEventListener("click", resetVisualizer);
+
+codeInput.addEventListener("input", function () {
+    resetVisualizer();
+});
+
+
+// =========================
+// LUYỆN TẬP
+// =========================
+
+const exercises = {
+    basic: [
+        { code: "for i in range(5):\n    print(i)", answer: "0 1 2 3 4" },
+        { code: "for i in range(1, 6):\n    print(i)", answer: "1 2 3 4 5" },
+        { code: "for i in range(3, 7):\n    print(i)", answer: "3 4 5 6" },
+        { code: "for i in range(4):\n    print(i)", answer: "0 1 2 3" },
+        { code: "for i in range(2, 7):\n    print(i)", answer: "2 3 4 5 6" },
+        { code: "for i in range(5, 10):\n    print(i)", answer: "5 6 7 8 9" },
+        { code: "for i in range(1, 4):\n    print(i)", answer: "1 2 3" },
+        { code: "for i in range(6):\n    print(i)", answer: "0 1 2 3 4 5" },
+        { code: "for i in range(7, 11):\n    print(i)", answer: "7 8 9 10" },
+        { code: "for i in range(0, 5):\n    print(i)", answer: "0 1 2 3 4" }
+    ],
+    medium: [
+        { code: "for i in range(2, 10, 2):\n    print(i)", answer: "2 4 6 8" },
+        { code: "for i in range(1, 10, 3):\n    print(i)", answer: "1 4 7" },
+        { code: "for i in range(5, 16, 5):\n    print(i)", answer: "5 10 15" },
+        { code: "for i in range(0, 12, 3):\n    print(i)", answer: "0 3 6 9" },
+        { code: "for i in range(3, 15, 3):\n    print(i)", answer: "3 6 9 12" },
+        { code: "for i in range(4, 14, 2):\n    print(i)", answer: "4 6 8 10 12" },
+        { code: "for i in range(1, 12, 2):\n    print(i)", answer: "1 3 5 7 9 11" },
+        { code: "for i in range(6, 25, 6):\n    print(i)", answer: "6 12 18 24" },
+        { code: "for i in range(10, 31, 10):\n    print(i)", answer: "10 20 30" },
+        { code: "for i in range(2, 17, 4):\n    print(i)", answer: "2 6 10 14" }
+    ],
+    advanced: [
+        { code: "for i in range(10, 0, -2):\n    print(i)", answer: "10 8 6 4 2" },
+        { code: "for i in range(9, 0, -3):\n    print(i)", answer: "9 6 3" },
+        { code: "for i in range(7, -1, -2):\n    print(i)", answer: "7 5 3 1" },
+        { code: "for i in range(10, 0, -1):\n    print(i)", answer: "10 9 8 7 6 5 4 3 2 1" },
+        { code: "for i in range(20, 4, -5):\n    print(i)", answer: "20 15 10 5" },
+        { code: "for i in range(15, 0, -3):\n    print(i)", answer: "15 12 9 6 3" },
+        { code: "for i in range(12, 1, -2):\n    print(i)", answer: "12 10 8 6 4 2" },
+        { code: "for i in range(5, -6, -5):\n    print(i)", answer: "5 0 -5" },
+        { code: "for i in range(-2, -11, -2):\n    print(i)", answer: "-2 -4 -6 -8 -10" },
+        { code: "for i in range(8, -5, -4):\n    print(i)", answer: "8 4 0 -4" }
+    ]
+};
+
+const levelNames = { basic: "Cơ bản", medium: "Trung bình", advanced: "Nâng cao" };
+
+let currentLevel = "basic";
+let currentExerciseIndex = 0;
+let score = 0;
+let totalAnswered = 0;
+let currentQuestionScored = false;
+let currentQuestionGotPoint = false;
+
+const levelButtons = document.querySelectorAll(".level-btn");
+const exerciseLevelBadge = document.getElementById("exerciseLevelBadge");
+const exerciseCounter = document.getElementById("exerciseCounter");
+const exerciseCode = document.getElementById("exerciseCode");
+const exerciseAnswer = document.getElementById("exerciseAnswer");
+const exerciseFeedback = document.getElementById("exerciseFeedback");
+const checkExerciseButton = document.getElementById("checkExerciseButton");
+const nextExerciseButton = document.getElementById("nextExerciseButton");
+const loadToVisualizerButton = document.getElementById("loadToVisualizerButton");
+const scoreValue = document.getElementById("scoreValue");
+const totalValue = document.getElementById("totalValue");
+
+function loadExercise() {
+    const list = exercises[currentLevel];
+    const exercise = list[currentExerciseIndex];
+
+    exerciseLevelBadge.textContent = levelNames[currentLevel];
+    exerciseCounter.textContent = `Câu ${currentExerciseIndex + 1}/${list.length}`;
+    exerciseCode.textContent = exercise.code;
+
+    exerciseAnswer.value = "";
+    exerciseFeedback.textContent = "";
+    exerciseFeedback.className = "feedback";
+
+    currentQuestionScored = false;
+    currentQuestionGotPoint = false;
+}
+
+levelButtons.forEach(button => {
+    button.addEventListener("click", function () {
+        levelButtons.forEach(btn => btn.classList.remove("active"));
+        this.classList.add("active");
+
+        currentLevel = this.dataset.level;
+        currentExerciseIndex = 0;
+        loadExercise();
+    });
+});
+
+checkExerciseButton.addEventListener("click", function () {
+    const exercise = exercises[currentLevel][currentExerciseIndex];
+    const userAnswer = normalizeAnswer(exerciseAnswer.value);
+    const correctAnswer = normalizeAnswer(exercise.answer);
+
+    exerciseFeedback.className = "feedback";
+
+    if (userAnswer === "") {
+        exerciseFeedback.textContent = "Hãy nhập câu trả lời trước khi chấm.";
+        exerciseFeedback.classList.add("wrong");
+        return;
+    }
+
+    if (!currentQuestionScored) {
+        totalAnswered++;
+        currentQuestionScored = true;
+    }
+
+    if (userAnswer === correctAnswer) {
+        exerciseFeedback.textContent = "✅ Đúng! Em đã xác định chính xác dãy giá trị của vòng lặp.";
+        exerciseFeedback.classList.add("correct");
+
+        if (!currentQuestionGotPoint) {
+            score++;
+            currentQuestionGotPoint = true;
+        }
+    } else {
+        exerciseFeedback.textContent = "❌ Chưa đúng. Em có thể đưa câu này vào mô phỏng để quan sát từng bước.";
+        exerciseFeedback.classList.add("wrong");
+    }
+
+    scoreValue.textContent = score;
+    totalValue.textContent = totalAnswered;
+});
+
+nextExerciseButton.addEventListener("click", function () {
+    const list = exercises[currentLevel];
+    currentExerciseIndex = (currentExerciseIndex + 1) % list.length;
+    loadExercise();
+});
+
+loadToVisualizerButton.addEventListener("click", function () {
+    const exercise = exercises[currentLevel][currentExerciseIndex];
+
+    resetVisualizer();
+    codeInput.value = exercise.code;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+loadExercise();
+
+
+// =========================
+// DEBUG LAB
+// =========================
+
+const debugExercises = [
+    {
+        code: "for i in range(1, 6)\n    print(i)",
+        options: [
+            "Thiếu dấu : sau range(1, 6)",
+            "Thiếu dấu ; cuối dòng",
+            "range() không được dùng với for"
+        ],
+        correct: 0,
+        explanation: "Trong Python, câu lệnh for phải kết thúc bằng dấu hai chấm (:).",
+        fixed: "for i in range(1, 6):\n    print(i)"
+    },
+    {
+        code: "for i in range(1, 6):\nprint(i)",
+        options: [
+            "print(i) cần được thụt lề",
+            "Biến i phải viết hoa",
+            "range() phải đặt ngoài vòng lặp"
+        ],
+        correct: 0,
+        explanation: "Các lệnh thuộc thân vòng lặp phải được thụt lề so với dòng for.",
+        fixed: "for i in range(1, 6):\n    print(i)"
+    },
+    {
+        code: "for i in range(1, 6, 0):\n    print(i)",
+        options: [
+            "Stop không được là 6",
+            "Step không được bằng 0",
+            "Start phải bằng 0"
+        ],
+        correct: 1,
+        explanation: "Bước nhảy (step) bằng 0 làm Python không thể tạo dãy range hợp lệ.",
+        fixed: "for i in range(1, 6, 1):\n    print(i)"
+    },
+    {
+        code: "for i range(1, 6):\n    print(i)",
+        options: [
+            "Thiếu từ khóa in giữa i và range()",
+            "Thiếu dấu ngoặc vuông",
+            "Phải dùng while thay for"
+        ],
+        correct: 0,
+        explanation: "Cú pháp đúng là: for biến in range(...):",
+        fixed: "for i in range(1, 6):\n    print(i)"
+    },
+    {
+        code: "for i in range(10, 0, 2):\n    print(i)",
+        options: [
+            "Không có lỗi cú pháp nhưng dãy rỗng vì step dương trong khi cần đếm giảm",
+            "Thiếu dấu :",
+            "print() không dùng được trong for"
+        ],
+        correct: 0,
+        explanation: "Muốn đi từ 10 xuống gần 0, step phải âm. Với step = 2, điều kiện bắt đầu 10 < 0 là sai nên range rỗng.",
+        fixed: "for i in range(10, 0, -2):\n    print(i)"
+    }
+];
+
+let currentDebugIndex = 0;
+let debugScoreCount = 0;
+let debugAnsweredCount = 0;
+let debugLocked = false;
+
+const debugCounter = document.getElementById("debugCounter");
+const debugCode = document.getElementById("debugCode");
+const debugOptions = document.getElementById("debugOptions");
+const debugFeedback = document.getElementById("debugFeedback");
+const debugExplanation = document.getElementById("debugExplanation");
+const fixedCode = document.getElementById("fixedCode");
+const showFixButton = document.getElementById("showFixButton");
+const nextDebugButton = document.getElementById("nextDebugButton");
+const debugScore = document.getElementById("debugScore");
+const debugTotal = document.getElementById("debugTotal");
+
+function loadDebugExercise() {
+    const item = debugExercises[currentDebugIndex];
+
+    debugCounter.textContent = `Câu ${currentDebugIndex + 1}/${debugExercises.length}`;
+    debugCode.textContent = item.code;
+
+    debugOptions.innerHTML = "";
+    debugFeedback.textContent = "";
+    debugFeedback.className = "feedback";
+    debugExplanation.textContent = "";
+
+    fixedCode.textContent = item.fixed;
+    fixedCode.classList.add("hidden");
+
+    debugLocked = false;
+
+    item.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "debug-option";
+        btn.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+
+        btn.addEventListener("click", function () {
+            if (debugLocked) return;
+
+            debugLocked = true;
+            debugAnsweredCount++;
+            debugTotal.textContent = debugAnsweredCount;
+
+            if (index === item.correct) {
+                btn.classList.add("selected-correct");
+                debugFeedback.textContent = "✅ Chính xác!";
+                debugFeedback.classList.add("correct");
+                debugScoreCount++;
+                debugScore.textContent = debugScoreCount;
+            } else {
+                btn.classList.add("selected-wrong");
+                debugFeedback.textContent = "❌ Chưa đúng.";
+                debugFeedback.classList.add("wrong");
+
+                const buttons = debugOptions.querySelectorAll(".debug-option");
+                buttons[item.correct].classList.add("selected-correct");
+            }
+
+            debugExplanation.textContent = "Giải thích: " + item.explanation;
+        });
+
+        debugOptions.appendChild(btn);
+    });
+}
+
+showFixButton.addEventListener("click", function () {
+    fixedCode.classList.toggle("hidden");
+    showFixButton.textContent = fixedCode.classList.contains("hidden")
+        ? "Xem mã đúng"
+        : "Ẩn mã đúng";
+});
+
+nextDebugButton.addEventListener("click", function () {
+    currentDebugIndex = (currentDebugIndex + 1) % debugExercises.length;
+    loadDebugExercise();
+});
+
+loadDebugExercise();
+
+
+// =========================
+// CODE CHALLENGE
+// =========================
+
+const codingChallenges = [
+    {
+        prompt: "Viết vòng lặp for để in các số từ 1 đến 5.",
+        expected: [1, 2, 3, 4, 5],
+        hint: "Em cần range() bắt đầu từ 1 và dừng trước 6."
+    },
+    {
+        prompt: "Viết vòng lặp for để in các số chẵn từ 2 đến 20.",
+        expected: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
+        hint: "Start = 2, step = 2. Hãy nhớ stop không được lấy."
+    },
+    {
+        prompt: "Viết vòng lặp for để in các số 5, 10, 15, 20, 25.",
+        expected: [5, 10, 15, 20, 25],
+        hint: "Dãy tăng mỗi lần 5 đơn vị."
+    },
+    {
+        prompt: "Viết vòng lặp for để đếm ngược từ 10 về 1.",
+        expected: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1],
+        hint: "Muốn đếm giảm, step phải là số âm."
+    },
+    {
+        prompt: "Viết vòng lặp for để in 10, 8, 6, 4, 2.",
+        expected: [10, 8, 6, 4, 2],
+        hint: "Start = 10 và step = -2."
+    },
+    {
+        prompt: "Viết vòng lặp for để in các số từ 0 đến 12, mỗi lần tăng 3.",
+        expected: [0, 3, 6, 9, 12],
+        hint: "Dãy bắt đầu từ 0, step = 3 và stop phải lớn hơn 12."
+    }
+];
+
+let currentCodingIndex = 0;
+let codingScoreCount = 0;
+let codingAnsweredCount = 0;
+let codingQuestionScored = false;
+let codingQuestionGotPoint = false;
+
+const codingCounter = document.getElementById("codingCounter");
+const codingPrompt = document.getElementById("codingPrompt");
+const codingInput = document.getElementById("codingInput");
+const checkCodingButton = document.getElementById("checkCodingButton");
+const codingHintButton = document.getElementById("codingHintButton");
+const loadCodingButton = document.getElementById("loadCodingButton");
+const nextCodingButton = document.getElementById("nextCodingButton");
+const codingFeedback = document.getElementById("codingFeedback");
+const codingHint = document.getElementById("codingHint");
+const codingResultBox = document.getElementById("codingResultBox");
+const codingOutput = document.getElementById("codingOutput");
+const codingAnalysis = document.getElementById("codingAnalysis");
+const codingScore = document.getElementById("codingScore");
+const codingTotal = document.getElementById("codingTotal");
+
+function loadCodingChallenge() {
+    const item = codingChallenges[currentCodingIndex];
+
+    codingCounter.textContent = `Câu ${currentCodingIndex + 1}/${codingChallenges.length}`;
+    codingPrompt.textContent = item.prompt;
+
+    codingInput.value = "";
+    codingFeedback.textContent = "";
+    codingFeedback.className = "feedback";
+
+    codingHint.textContent = "";
+    codingResultBox.classList.add("hidden");
+    codingOutput.textContent = "";
+    codingAnalysis.textContent = "";
+
+    codingQuestionScored = false;
+    codingQuestionGotPoint = false;
+}
+
+function analyzeCodingAnswer(code) {
+    const cleaned = code.replace(/\r/g, "");
+
+    const forMatch = cleaned.match(/for\s+([A-Za-z_]\w*)\s+in\s+range\(([^)]*)\)\s*:/);
+
+    if (!forMatch) {
+        return {
+            ok: false,
+            message: "Chưa nhận diện được cú pháp for ... in range(...):"
+        };
+    }
+
+    const variableName = forMatch[1];
+    const parsed = parseRangeFromCode(cleaned, false);
+
+    if (!parsed) {
+        return {
+            ok: false,
+            message: "range() chưa hợp lệ. Hãy kiểm tra start, stop và step."
+        };
+    }
+
+    const printRegex = new RegExp(
+        "print\\s*\\(\\s*" + variableName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\)"
+    );
+
+    if (!printRegex.test(cleaned)) {
+        return {
+            ok: false,
+            message: `Cần có lệnh print(${variableName}) để in giá trị của biến lặp.`
+        };
+    }
+
+    const lines = cleaned.split("\n");
+    const forLineIndex = lines.findIndex(line => /for\s+[A-Za-z_]\w*\s+in\s+range/.test(line));
+
+    if (forLineIndex >= 0) {
+        const laterLines = lines.slice(forLineIndex + 1).filter(line => line.trim() !== "");
+        const printLine = laterLines.find(line => line.includes("print"));
+
+        if (printLine && !/^\s+/.test(printLine)) {
+            return {
+                ok: false,
+                message: "Lệnh print() cần được thụt lề để nằm trong thân vòng lặp."
+            };
+        }
+    }
+
+    return {
+        ok: true,
+        output: parsed.values
+    };
+}
+
+checkCodingButton.addEventListener("click", function () {
+    const item = codingChallenges[currentCodingIndex];
+    const code = codingInput.value.trim();
+
+    codingFeedback.className = "feedback";
+    codingResultBox.classList.add("hidden");
+
+    if (code === "") {
+        codingFeedback.textContent = "Hãy viết code trước khi kiểm tra.";
+        codingFeedback.classList.add("wrong");
+        return;
+    }
+
+    const result = analyzeCodingAnswer(code);
+
+    if (!codingQuestionScored) {
+        codingAnsweredCount++;
+        codingQuestionScored = true;
+        codingTotal.textContent = codingAnsweredCount;
+    }
+
+    if (!result.ok) {
+        codingFeedback.textContent = "❌ " + result.message;
+        codingFeedback.classList.add("wrong");
+        return;
+    }
+
+    const userOutput = normalizeAnswer(result.output.join(" "));
+    const expectedOutput = normalizeAnswer(item.expected.join(" "));
+
+    codingResultBox.classList.remove("hidden");
+    codingOutput.textContent = result.output.join(" ");
+
+    if (userOutput === expectedOutput) {
+        codingFeedback.textContent = "✅ Chính xác! Code của em tạo đúng dãy yêu cầu.";
+        codingFeedback.classList.add("correct");
+        codingAnalysis.textContent = "Cú pháp for hợp lệ, range() đúng và output khớp yêu cầu.";
+
+        if (!codingQuestionGotPoint) {
+            codingScoreCount++;
+            codingQuestionGotPoint = true;
+            codingScore.textContent = codingScoreCount;
+        }
+    } else {
+        codingFeedback.textContent = "❌ Code chạy được nhưng chưa tạo đúng dãy yêu cầu.";
+        codingFeedback.classList.add("wrong");
+        codingAnalysis.textContent =
+            `Yêu cầu cần: ${item.expected.join(" ")}. Hãy kiểm tra lại start, stop hoặc step.`;
+    }
+});
+
+codingHintButton.addEventListener("click", function () {
+    const item = codingChallenges[currentCodingIndex];
+    codingHint.textContent = "💡 Gợi ý: " + item.hint;
+});
+
+loadCodingButton.addEventListener("click", function () {
+    const code = codingInput.value.trim();
+
+    if (code === "") {
+        codingFeedback.textContent = "Hãy viết code trước khi đưa vào mô phỏng.";
+        codingFeedback.className = "feedback wrong";
+        return;
+    }
+
+    const result = analyzeCodingAnswer(code);
+
+    if (!result.ok) {
+        codingFeedback.textContent = "❌ " + result.message;
+        codingFeedback.className = "feedback wrong";
+        return;
+    }
+
+    resetVisualizer();
+    codeInput.value = code;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+nextCodingButton.addEventListener("click", function () {
+    currentCodingIndex = (currentCodingIndex + 1) % codingChallenges.length;
+    loadCodingChallenge();
+});
+
+loadCodingChallenge();
+
+
+// =========================
+// BÀI KIỂM TRA 10 CÂU NGẪU NHIÊN
+// =========================
+
+const startTestButton = document.getElementById("startTestButton");
+const restartTestButton = document.getElementById("restartTestButton");
+const testCard = document.getElementById("testCard");
+const testCounter = document.getElementById("testCounter");
+const testLevelLabel = document.getElementById("testLevelLabel");
+const testCode = document.getElementById("testCode");
+const testAnswer = document.getElementById("testAnswer");
+const checkTestButton = document.getElementById("checkTestButton");
+const nextTestButton = document.getElementById("nextTestButton");
+const testToVisualizerButton = document.getElementById("testToVisualizerButton");
+const testFeedback = document.getElementById("testFeedback");
+const testScore = document.getElementById("testScore");
+const testTotal = document.getElementById("testTotal");
+const testResult = document.getElementById("testResult");
+
+let testQuestions = [];
+let testIndex = 0;
+let testScoreCount = 0;
+let testAnsweredCount = 0;
+let testQuestionLocked = false;
+
+function buildQuestionPool() {
+    const pool = [];
+
+    Object.keys(exercises).forEach(level => {
+        exercises[level].forEach(item => {
+            pool.push({
+                ...item,
+                level: levelNames[level]
+            });
+        });
+    });
+
+    return pool;
+}
+
+function shuffleArray(array) {
+    const copy = [...array];
+
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+
+    return copy;
+}
+
+function startRandomTest() {
+    const pool = buildQuestionPool();
+
+    testQuestions = shuffleArray(pool).slice(0, 10);
+    testIndex = 0;
+    testScoreCount = 0;
+    testAnsweredCount = 0;
+    testQuestionLocked = false;
+
+    testScore.textContent = "0";
+    testTotal.textContent = "0";
+    testResult.classList.add("hidden");
+    testResult.textContent = "";
+
+    testCard.classList.remove("hidden");
+
+    loadTestQuestion();
+}
+
+function loadTestQuestion() {
+    if (testIndex >= testQuestions.length) {
+        finishTest();
+        return;
+    }
+
+    const item = testQuestions[testIndex];
+
+    testCounter.textContent = `Câu ${testIndex + 1}/10`;
+    testLevelLabel.textContent = `Mức độ: ${item.level}`;
+    testCode.textContent = item.code;
+
+    testAnswer.value = "";
+    testFeedback.textContent = "";
+    testFeedback.className = "feedback";
+
+    testQuestionLocked = false;
+    nextTestButton.disabled = true;
+    checkTestButton.disabled = false;
+}
+
+function finishTest() {
+    testCard.classList.add("hidden");
+    testResult.classList.remove("hidden");
+
+    const percent = Math.round((testScoreCount / 10) * 100);
+
+    let comment = "";
+
+    if (testScoreCount >= 9) {
+        comment = "Xuất sắc! Em đã nắm rất chắc cách hoạt động của range() và vòng lặp for.";
+    } else if (testScoreCount >= 7) {
+        comment = "Tốt! Em đã hiểu phần lớn kiến thức, chỉ cần luyện thêm một số trường hợp.";
+    } else if (testScoreCount >= 5) {
+        comment = "Đạt mức cơ bản. Em nên luyện thêm các trường hợp có step và đếm lùi.";
+    } else {
+        comment = "Em nên quay lại phần mô phỏng và luyện tập từng mức trước khi làm lại bài kiểm tra.";
+    }
+
+    testResult.innerHTML =
+        `<strong>Kết quả: ${testScoreCount}/10 (${percent}%)</strong><br>${comment}`;
+}
+
+startTestButton.addEventListener("click", startRandomTest);
+restartTestButton.addEventListener("click", startRandomTest);
+
+checkTestButton.addEventListener("click", function () {
+    if (testQuestionLocked) return;
+
+    const item = testQuestions[testIndex];
+    const userAnswer = normalizeAnswer(testAnswer.value);
+    const correctAnswer = normalizeAnswer(item.answer);
+
+    testFeedback.className = "feedback";
+
+    if (userAnswer === "") {
+        testFeedback.textContent = "Hãy nhập câu trả lời trước khi chấm.";
+        testFeedback.classList.add("wrong");
+        return;
+    }
+
+    testQuestionLocked = true;
+    testAnsweredCount++;
+    testTotal.textContent = testAnsweredCount;
+
+    if (userAnswer === correctAnswer) {
+        testScoreCount++;
+        testScore.textContent = testScoreCount;
+
+        testFeedback.textContent = "✅ Chính xác!";
+        testFeedback.classList.add("correct");
+    } else {
+        testFeedback.textContent =
+            `❌ Chưa đúng. Đáp án đúng là: ${item.answer}`;
+        testFeedback.classList.add("wrong");
+    }
+
+    checkTestButton.disabled = true;
+    nextTestButton.disabled = false;
+});
+
+nextTestButton.addEventListener("click", function () {
+    if (!testQuestionLocked) return;
+
+    testIndex++;
+
+    if (testIndex >= testQuestions.length) {
+        finishTest();
+    } else {
+        loadTestQuestion();
+    }
+});
+
+testToVisualizerButton.addEventListener("click", function () {
+    if (!testQuestions.length) return;
+
+    const item = testQuestions[testIndex];
+
+    resetVisualizer();
+    codeInput.value = item.code;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+});
+
+
+// =========================
+// ACCUMULATOR VISUALIZER
+// Hỗ trợ dạng:
+// s = 0
+// for i in range(...):
+//     s = s + i
+// print(s)
+// =========================
+
+const accumulatorCode = document.getElementById("accumulatorCode");
+const accRunButton = document.getElementById("accRunButton");
+const accStepButton = document.getElementById("accStepButton");
+const accResetButton = document.getElementById("accResetButton");
+
+const accLoop = document.getElementById("accLoop");
+const accI = document.getElementById("accI");
+const accLoopVariableName = document.getElementById("accLoopVariableName");
+const accBefore = document.getElementById("accBefore");
+const accFormula = document.getElementById("accFormula");
+const accAfter = document.getElementById("accAfter");
+const accFinalOutput = document.getElementById("accFinalOutput");
+const accVarBeforeLabel = document.getElementById("accVarBeforeLabel");
+const accVarAfterLabel = document.getElementById("accVarAfterLabel");
+const accumulatorFeedback = document.getElementById("accumulatorFeedback");
+const accumulatorTableBody = document.getElementById("accumulatorTableBody");
+
+let accSteps = [];
+let accCurrentStep = 0;
+let accTimer = null;
+
+function parseSimpleIfCondition(code, loopVar) {
+    const escapedLoop = loopVar.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // Hỗ trợ dạng: if i % 2 == 0:
+    const moduloMatch = code.match(
+        new RegExp(
+            "if\\s+" + escapedLoop + "\\s*%\\s*(-?\\d+)\\s*(==|!=)\\s*(-?\\d+)\\s*:"
+        )
+    );
+
+    if (moduloMatch) {
+        const divisor = Number(moduloMatch[1]);
+        const operator = moduloMatch[2];
+        const expected = Number(moduloMatch[3]);
+
+        return {
+            exists: true,
+            text: `${loopVar} % ${divisor} ${operator} ${expected}`,
+            evaluate: function(value) {
+                const result = value % divisor;
+                return operator === "==" ? result === expected : result !== expected;
+            }
+        };
+    }
+
+    // Hỗ trợ dạng: if i > 5:, i >= 5, i < 5, i <= 5, i == 5, i != 5
+    const compareMatch = code.match(
+        new RegExp(
+            "if\\s+" + escapedLoop + "\\s*(>=|<=|==|!=|>|<)\\s*(-?\\d+(?:\\.\\d+)?)\\s*:"
+        )
+    );
+
+    if (compareMatch) {
+        const operator = compareMatch[1];
+        const expected = Number(compareMatch[2]);
+
+        return {
+            exists: true,
+            text: `${loopVar} ${operator} ${expected}`,
+            evaluate: function(value) {
+                if (operator === ">") return value > expected;
+                if (operator === "<") return value < expected;
+                if (operator === ">=") return value >= expected;
+                if (operator === "<=") return value <= expected;
+                if (operator === "==") return value === expected;
+                return value !== expected;
+            }
+        };
+    }
+
+    return {
+        exists: false,
+        text: "",
+        evaluate: function() { return true; }
+    };
+}
+
+function parseAccumulatorCode(code) {
+    const initMatch = code.match(/^\s*([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?)\s*$/m);
+
+    if (!initMatch) {
+        return {
+            ok: false,
+            message: "Không tìm thấy dòng khởi tạo biến, ví dụ: s = 0, p = 1 hoặc dem = 0"
+        };
+    }
+
+    const accVar = initMatch[1];
+    const initialValue = Number(initMatch[2]);
+
+    const forMatch = code.match(/for\s+([A-Za-z_]\w*)\s+in\s+range\(([^)]*)\)\s*:/);
+
+    if (!forMatch) {
+        return {
+            ok: false,
+            message: "Không nhận diện được câu lệnh for ... in range(...):"
+        };
+    }
+
+    const loopVar = forMatch[1];
+    const parsedRange = parseRangeFromCode(code, false);
+
+    if (!parsedRange) {
+        return {
+            ok: false,
+            message: "range() chưa hợp lệ."
+        };
+    }
+
+    const escapedAcc = accVar.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapedLoop = loopVar.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // Tìm biểu thức cập nhật biến tích lũy/đếm.
+    // Hỗ trợ cả dùng biến lặp và dùng hằng số:
+    // dem = dem + 1, dem += 1, s = s + i, p *= i, ...
+    const longForm = new RegExp(
+        escapedAcc + "\\s*=\\s*" + escapedAcc + "\\s*([+\\-*])\\s*(" +
+        escapedLoop + "|-?\\d+(?:\\.\\d+)?)"
+    );
+
+    const shortForm = new RegExp(
+        escapedAcc + "\\s*([+\\-*])=\\s*(" +
+        escapedLoop + "|-?\\d+(?:\\.\\d+)?)"
+    );
+
+    const longMatch = code.match(longForm);
+    const shortMatch = code.match(shortForm);
+
+    let operator = null;
+    let operandText = null;
+
+    if (longMatch) {
+        operator = longMatch[1];
+        operandText = longMatch[2];
+    } else if (shortMatch) {
+        operator = shortMatch[1];
+        operandText = shortMatch[2];
+    }
+
+    if (!operator) {
+        return {
+            ok: false,
+            message:
+                `Chưa nhận diện được cách cập nhật biến ${accVar}. ` +
+                `Hiện hỗ trợ các dạng như ${accVar} = ${accVar} + ${loopVar}, ` +
+                `${accVar} = ${accVar} + 1, ${accVar} += ${loopVar}, ${accVar} += 1, ` +
+                `và tương tự với - hoặc *.`
+        };
+    }
+
+    const operandIsLoopVar = operandText === loopVar;
+    const operandConstant = operandIsLoopVar ? null : Number(operandText);
+
+    const printPattern = new RegExp(
+        "print\\s*\\(\\s*" + escapedAcc + "\\s*\\)"
+    );
+
+    if (!printPattern.test(code)) {
+        return {
+            ok: false,
+            message: `Cần có lệnh print(${accVar}) để hiển thị kết quả cuối cùng.`
+        };
+    }
+
+    const condition = parseSimpleIfCondition(code, loopVar);
+
+    if (/\bif\b/.test(code) && !condition.exists) {
+        return {
+            ok: false,
+            message:
+                "Đã phát hiện if nhưng điều kiện chưa thuộc dạng được hỗ trợ. " +
+                "Hiện hỗ trợ biến % n == r, biến % n != r và các phép so sánh >, <, >=, <=, ==, !=."
+        };
+    }
+
+    const steps = [];
+    let current = initialValue;
+
+    parsedRange.values.forEach((loopValue, index) => {
+        const before = current;
+        const conditionPassed = condition.evaluate(loopValue);
+        const operandValue = operandIsLoopVar ? loopValue : operandConstant;
+        let after = before;
+
+        if (conditionPassed) {
+            if (operator === "+") {
+                after = before + operandValue;
+            } else if (operator === "-") {
+                after = before - operandValue;
+            } else if (operator === "*") {
+                after = before * operandValue;
+            }
+        }
+
+        steps.push({
+            loop: index + 1,
+            i: loopValue,
+            conditionExists: condition.exists,
+            conditionText: condition.text,
+            conditionPassed,
+            before,
+            formula: conditionPassed
+                ? `${accVar} = ${before} ${operator} ${operandValue}`
+                : "Bỏ qua — biến không đổi",
+            after
+        });
+
+        current = after;
+    });
+
+    return {
+        ok: true,
+        accVar,
+        loopVar,
+        initialValue,
+        operator,
+        operandIsLoopVar,
+        operandConstant,
+        condition,
+        steps,
+        finalValue: current
+    };
+}
+
+function prepareAccumulator() {
+    const parsed = parseAccumulatorCode(accumulatorCode.value);
+
+    accumulatorFeedback.className = "feedback";
+
+    if (!parsed.ok) {
+        accumulatorFeedback.textContent = "❌ " + parsed.message;
+        accumulatorFeedback.classList.add("wrong");
+        return false;
+    }
+
+    accSteps = parsed.steps;
+    accCurrentStep = 0;
+    accumulatorTableBody.innerHTML = "";
+
+    accLoop.textContent = "-";
+    accI.textContent = "-";
+    accLoopVariableName.textContent = getLoopVariableName(accumulatorCode.value);
+    accBefore.textContent = "-";
+    accFormula.textContent = "-";
+    accAfter.textContent = "-";
+    accFinalOutput.textContent = "-";
+
+    accLoopVariableName.textContent = parsed.loopVar;
+    accVarBeforeLabel.textContent = parsed.accVar + " trước";
+    accVarAfterLabel.textContent = parsed.accVar + " sau";
+
+    accumulatorFeedback.textContent =
+        `✅ Đã nhận diện biến tích lũy ${parsed.accVar}, giá trị đầu = ${parsed.initialValue}.`;
+    accumulatorFeedback.classList.add("correct");
+
+    if (accSteps.length === 0) {
+        accFinalOutput.textContent = parsed.initialValue;
+        accumulatorFeedback.textContent = "⚠ range() không tạo ra giá trị nào nên vòng lặp không thực hiện.";
+        accumulatorFeedback.className = "feedback wrong";
+        return false;
+    }
+
+    return true;
+}
+
+function accumulatorOneStep() {
+    if (accSteps.length === 0 && accCurrentStep === 0) {
+        if (!prepareAccumulator()) return false;
+    }
+
+    if (accCurrentStep >= accSteps.length) {
+        if (accSteps.length > 0) {
+            accFinalOutput.textContent = accSteps[accSteps.length - 1].after;
+        }
+        return false;
+    }
+
+    const step = accSteps[accCurrentStep];
+
+    accLoop.textContent = step.loop;
+    accI.textContent = step.i;
+    accBefore.textContent = step.before;
+    accFormula.textContent = step.formula;
+    accAfter.textContent = step.after;
+
+    const row = document.createElement("tr");
+    const conditionCell = step.conditionExists
+        ? `<span class="condition-chip ${step.conditionPassed ? "true" : "false"}">
+             ${step.conditionPassed ? "Đúng" : "Sai"}
+           </span>`
+        : "-";
+
+    row.innerHTML = `
+        <td>${step.loop}</td>
+        <td>${step.i}</td>
+        <td>${conditionCell}</td>
+        <td>${step.before}</td>
+        <td>${step.formula}</td>
+        <td>${step.after}</td>
+    `;
+
+    accumulatorTableBody.querySelectorAll("tr").forEach(r => r.classList.remove("active-row"));
+    row.classList.add("active-row");
+    accumulatorTableBody.appendChild(row);
+
+    accCurrentStep++;
+
+    if (accCurrentStep === accSteps.length) {
+        accFinalOutput.textContent = step.after;
+    }
+
+    return accCurrentStep < accSteps.length;
+}
+
+accStepButton.addEventListener("click", function () {
+    if (accTimer !== null) return;
+
+    if (accCurrentStep === 0) {
+        if (!prepareAccumulator()) return;
+    }
+
+    accumulatorOneStep();
+});
+
+accRunButton.addEventListener("click", function () {
+    if (accTimer !== null) return;
+
+    if (accCurrentStep === 0) {
+        if (!prepareAccumulator()) return;
+    }
+
+    accRunButton.disabled = true;
+    accStepButton.disabled = true;
+
+    accumulatorOneStep();
+
+    accTimer = setInterval(function () {
+        const stillRunning = accumulatorOneStep();
+
+        if (!stillRunning) {
+            clearInterval(accTimer);
+            accTimer = null;
+            accRunButton.disabled = false;
+            accStepButton.disabled = false;
+        }
+    }, 900);
+});
+
+accResetButton.addEventListener("click", function () {
+    if (accTimer !== null) {
+        clearInterval(accTimer);
+        accTimer = null;
+    }
+
+    accSteps = [];
+    accCurrentStep = 0;
+
+    accLoop.textContent = "-";
+    accI.textContent = "-";
+    accBefore.textContent = "-";
+    accFormula.textContent = "-";
+    accAfter.textContent = "-";
+    accFinalOutput.textContent = "-";
+    accVarBeforeLabel.textContent = "Giá trị trước";
+    accVarAfterLabel.textContent = "Giá trị sau";
+
+    accumulatorTableBody.innerHTML = "";
+    accumulatorFeedback.textContent = "";
+    accumulatorFeedback.className = "feedback";
+
+    accRunButton.disabled = false;
+    accStepButton.disabled = false;
+});
+
+accumulatorCode.addEventListener("input", function () {
+    if (accTimer !== null) {
+        clearInterval(accTimer);
+        accTimer = null;
+    }
+    accSteps = [];
+    accCurrentStep = 0;
+    accumulatorTableBody.innerHTML = "";
+    accFinalOutput.textContent = "-";
+    accumulatorFeedback.textContent = "";
+    accumulatorFeedback.className = "feedback";
+});
+
+
+// =========================
+// TAB NAVIGATION v21
+// =========================
+const appTabs = document.querySelectorAll(".app-tab");
+
+const tabGroups = {
+    simulator: [
+        document.querySelector("main"),
+        document.querySelector(".prediction-section"),
+        document.querySelector(".range-section"),
+        document.querySelector(".controls")
+    ],
+    practice: [document.querySelector(".practice-section")],
+    debug: [document.querySelector(".debug-section")],
+    coding: [document.querySelector(".coding-section")],
+    test: [document.querySelector(".test-section")],
+    accumulator: [document.querySelector(".accumulator-section")]
+};
+
+function showAppTab(tabName) {
+    Object.values(tabGroups).flat().forEach(element => {
+        if (element) element.classList.add("tab-hidden");
+    });
+
+    (tabGroups[tabName] || []).forEach(element => {
+        if (element) element.classList.remove("tab-hidden");
+    });
+
+    appTabs.forEach(button => {
+        button.classList.toggle("active", button.dataset.tab === tabName);
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+appTabs.forEach(button => {
+    button.addEventListener("click", function () {
+        showAppTab(this.dataset.tab);
+    });
+});
+
+// Mặc định mở tab mô phỏng.
+showAppTab("simulator");
+
+</script>
+</body>
+</html>
