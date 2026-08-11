@@ -1043,6 +1043,22 @@ textarea#codeInput {
     }
 }
 
+
+.prediction-required-notice {
+    margin: 6px auto 8px;
+    padding: 7px 10px;
+    max-width: 620px;
+    border-radius: 8px;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: 13px;
+    font-weight: 700;
+}
+.prediction-required-notice.done {
+    background: #ecfdf3;
+    color: #166534;
+}
+
 </style>
 </head>
 <body>
@@ -1087,6 +1103,9 @@ textarea#codeInput {
     <section class="prediction-section">
         <h2>🧠 Dự đoán trước khi chạy</h2>
         <p>Hãy nhập kết quả mà em dự đoán chương trình sẽ in ra.</p>
+        <div id="predictionRequiredNotice" class="prediction-required-notice">
+            ⚠ Bắt buộc dự đoán trước khi chạy chương trình.
+        </div>
 
         <div class="prediction-row">
             <input id="predictionInput" type="text" placeholder="Nhập kết quả; nhiều giá trị thì cách nhau bằng dấu cách">
@@ -1370,6 +1389,8 @@ const rangeWarning = document.getElementById("rangeWarning");
 const predictionInput = document.getElementById("predictionInput");
 const checkPredictionButton = document.getElementById("checkPredictionButton");
 const predictionFeedback = document.getElementById("predictionFeedback");
+const predictionRequiredNotice = document.getElementById("predictionRequiredNotice");
+let predictionSubmitted = false;
 
 function normalizeAnswer(text) {
     return text.trim().replace(/[,;\n]+/g, " ").replace(/\s+/g, " ");
@@ -1615,12 +1636,26 @@ function runOneStep() {
     return false;
 }
 
+
+function setPredictionGate(isSubmitted) {
+    predictionSubmitted = isSubmitted;
+    runButton.disabled = !isSubmitted;
+    stepButton.disabled = !isSubmitted;
+
+    if (isSubmitted) {
+        predictionRequiredNotice.textContent = "✅ Đã ghi nhận dự đoán. Em có thể chạy để kiểm chứng.";
+        predictionRequiredNotice.classList.add("done");
+    } else {
+        predictionRequiredNotice.textContent = "⚠ Bắt buộc dự đoán trước khi chạy chương trình.";
+        predictionRequiredNotice.classList.remove("done");
+    }
+}
+
 checkPredictionButton.addEventListener("click", function () {
     const parsed = parseRangeFromCode(codeInput.value);
     if (!parsed) return;
 
     const detected = detectExecutionMode(codeInput.value);
-
     let expectedText;
 
     if (detected.mode === "accumulator" && detected.data) {
@@ -1635,13 +1670,21 @@ checkPredictionButton.addEventListener("click", function () {
     predictionFeedback.className = "feedback";
 
     if (userAnswer === "") {
-        predictionFeedback.textContent = "Hãy nhập dự đoán trước khi kiểm tra.";
+        predictionFeedback.textContent = "⚠ Em cần nhập dự đoán trước khi được phép chạy chương trình.";
         predictionFeedback.classList.add("wrong");
-    } else if (userAnswer === correctAnswer) {
-        predictionFeedback.textContent = "✅ Chính xác! Bây giờ hãy chạy chương trình để kiểm chứng.";
+        setPredictionGate(false);
+        return;
+    }
+
+    // Chỉ bắt buộc học sinh phải đưa ra dự đoán.
+    // Không bắt buộc dự đoán phải đúng vì mục tiêu là chạy để kiểm chứng.
+    setPredictionGate(true);
+
+    if (userAnswer === correctAnswer) {
+        predictionFeedback.textContent = "✅ Dự đoán chính xác! Hãy chạy chương trình để kiểm chứng.";
         predictionFeedback.classList.add("correct");
     } else {
-        predictionFeedback.textContent = "❌ Chưa chính xác. Hãy xem vị trí lệnh print() và theo dõi sự thay đổi của biến.";
+        predictionFeedback.textContent = "🔎 Đã ghi nhận dự đoán. Hãy chạy chương trình và đối chiếu với kết quả em vừa đưa ra.";
         predictionFeedback.classList.add("wrong");
     }
 });
@@ -1708,15 +1751,14 @@ function resetVisualizer() {
     predictionInput.value = "";
     predictionFeedback.textContent = "";
     predictionFeedback.className = "feedback";
-
-    runButton.disabled = false;
-    stepButton.disabled = false;
+    setPredictionGate(false);
 }
 
 resetButton.addEventListener("click", resetVisualizer);
 
 codeInput.addEventListener("input", function () {
     resetVisualizer();
+    setPredictionGate(false);
 });
 
 
@@ -2845,6 +2887,9 @@ appTabs.forEach(button => {
 // Mặc định mở tab mô phỏng.
 showAppTab("simulator");
 
+
+// Mặc định khóa Chạy/Bước tiếp cho đến khi học sinh gửi dự đoán.
+setPredictionGate(false);
 </script>
 </body>
 </html>
